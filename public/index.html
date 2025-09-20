@@ -1,43 +1,199 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <meta
-      name="description"
-      content="Web site created using create-react-app"
-    />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
-
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>React App</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI-Powered Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .input-container {
+        transition: all 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .input-container.minimized {
+        height: 100px;
+        opacity: 0.2;
+        pointer-events: none;
+        margin-bottom: 2rem;
+        transform: translateY(-50px);
+      }
+      .visualizer-container {
+        transition: all 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        opacity: 0;
+        pointer-events: none;
+        width: 0;
+        height: 0;
+        display: none;
+      }
+      .visualizer-container.active {
+        opacity: 1;
+        pointer-events: auto;
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+    </style>
   </head>
-  <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
+  <body
+    class="bg-gray-900 text-white min-h-screen flex flex-col items-center justify-center p-4"
+  >
+    <div
+      id="input-container"
+      class="input-container bg-gray-800 p-8 rounded-xl shadow-lg w-full max-w-lg"
+    >
+      <div class="text-center mb-6">
+        <h1 class="text-3xl font-extrabold">AI Visualizer</h1>
+        <p class="mt-2 text-sm text-gray-400">
+          Upload a song or provide a link to generate a visual.
+        </p>
+      </div>
+      <div class="flex flex-col items-center space-y-4">
+        <label
+          for="audio-upload"
+          class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-600 rounded-lg cursor-pointer hover:border-gray-500 transition-colors duration-200 ease-in-out"
+        >
+          <div class="flex flex-col items-center justify-center pt-5 pb-6">
+            <svg
+              class="w-8 h-8 mb-4 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M7 16a4 4 0 01-4-4v-1a4 4 0 014-4h14a4 4 0 014 4v1a4 4 0 01-4 4h-1"
+              ></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M16 16l-4-4m0 0l-4 4m4-4v12"
+              ></path>
+            </svg>
+            <p class="mb-2 text-sm text-gray-500">
+              <span class="font-semibold">Click to upload</span> or drag and
+              drop
+            </p>
+            <p class="text-xs text-gray-500">MP3 or WAV</p>
+          </div>
+          <input
+            id="audio-upload"
+            type="file"
+            class="hidden"
+            accept="audio/*"
+          />
+        </label>
+        <div id="file-name" class="text-sm text-gray-400"></div>
 
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
+        <div class="w-full flex items-center">
+          <hr class="flex-grow border-gray-600" />
+          <span class="mx-2 text-gray-400 text-sm">OR</span>
+          <hr class="flex-grow border-gray-600" />
+        </div>
 
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
+        <input
+          type="text"
+          id="youtube-link"
+          class="w-full p-4 text-white placeholder-gray-500 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+          placeholder="Paste a YouTube link here..."
+        />
+
+        <textarea
+          id="theme-input"
+          class="w-full h-24 p-4 text-white placeholder-gray-500 bg-gray-700 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
+          placeholder="Describe the visualizer's theme."
+        ></textarea>
+
+        <button
+          id="visualizer-btn"
+          class="w-full py-3 px-6 bg-purple-600 text-white rounded-lg shadow-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50 transition-colors duration-200 ease-in-out font-bold text-lg"
+          disabled
+        >
+          Generate Visualizer
+        </button>
+        <div id="status-message" class="text-sm text-gray-400"></div>
+      </div>
+    </div>
+
+    <div
+      id="visualizer-container"
+      class="visualizer-container bg-black rounded-xl shadow-lg flex-grow"
+    >
+      <canvas id="visualizer-canvas" class="w-full h-full"></canvas>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+      const fileInput = document.getElementById("audio-upload");
+      const youtubeLinkInput = document.getElementById("youtube-link");
+      const themeInput = document.getElementById("theme-input");
+      const visualizerBtn = document.getElementById("visualizer-btn");
+      const statusMessage = document.getElementById("status-message");
+      const fileNameDisplay = document.getElementById("file-name");
+      const inputContainer = document.getElementById("input-container");
+      const visualizerContainer = document.getElementById(
+        "visualizer-container"
+      );
+
+      const checkInputs = () => {
+        const fileSelected = fileInput.files.length > 0;
+        const linkEntered = youtubeLinkInput.value.trim().length > 0;
+        const themeEntered = themeInput.value.trim().length > 0;
+        visualizerBtn.disabled = !(
+          (fileSelected || linkEntered) &&
+          themeEntered
+        );
+      };
+
+      fileInput.addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (file) {
+          fileNameDisplay.textContent = `Selected: ${file.name}`;
+          youtubeLinkInput.value = ""; // Clear the link field
+        } else {
+          fileNameDisplay.textContent = "";
+        }
+        checkInputs();
+      });
+
+      youtubeLinkInput.addEventListener("input", () => {
+        if (youtubeLinkInput.value.trim().length > 0) {
+          fileInput.value = ""; // Clear the file input
+          fileNameDisplay.textContent = "";
+        }
+        checkInputs();
+      });
+
+      themeInput.addEventListener("input", checkInputs);
+
+      visualizerBtn.addEventListener("click", () => {
+        const file = fileInput.files[0];
+        const youtubeLink = youtubeLinkInput.value.trim();
+        const theme = themeInput.value.trim();
+
+        if ((!file && !youtubeLink) || !theme) return;
+
+        statusMessage.textContent =
+          "Analyzing song and generating visualizer...";
+        visualizerBtn.disabled = true;
+
+        inputContainer.classList.add("minimized");
+
+        setTimeout(() => {
+          visualizerContainer.classList.add("active");
+        }, 700);
+
+        // --- Your API call and Three.js logic will go here ---
+        // The logic will now need to check if a file or a link was provided.
+        // If it's a link, your backend will need to use a library like 'ytdl-core' to download the audio.
+        console.log("API call initiated with data:", {
+          file: !!file,
+          youtubeLink,
+          theme,
+        });
+      });
+    </script>
   </body>
 </html>
